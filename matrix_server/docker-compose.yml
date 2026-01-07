@@ -1,0 +1,11 @@
+version: "3.8"
+services:
+  homeserver:
+    image: matrixdotorg/synapse:latest
+    container_name: matrix_synapse_homeserver
+    volumes:
+      - ./data:/data
+    ports:
+      - "8008:8008"
+    environment:
+      - SYNAPSE_CONFIG_PATH=/data/homeserver.yaml

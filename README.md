@@ -1,92 +1,101 @@
-# IxD Research Project Template
+# Herbruikbare Digitale Community met AI Agent
 
-A clean, modern, and mobile-friendly template for creating academic project pages and fostering collaborative research. This template is maintained by the [Fontys University of Applied Sciences' Interaction Design (IxD) Research Group](https://www.ixdfontysict.nl) to help students and researchers showcase their work effectively and collaborate efficiently.
+Dit project is gericht op het bouwen van een herbruikbare digitale community op basis van het open-source [Matrix-protocol](https://matrix.org/). Het doel is een platform te creëren waar gebruikers kunnen communiceren in deelcommunities en waar een AI-agent gesprekken kan voeren, verbindingen kan leggen tussen gebruikers en op termijn kan fungeren als gespreksleider of expert.
 
-## Getting Started: Repository Setup
+## Projectvisie
 
-To ensure the integrity of the research project and a smooth collaboration process, please follow these initial setup steps carefully after creating a repository from this template.
+De kern van het project is een modulair en open platform dat de volgende mogelijkheden biedt:
+- **Veilige en decentrale communicatie:** Gebruikmakend van de kracht van het Matrix-netwerk.
+- **Intelligente AI-agent:** Een bot die niet alleen reageert, maar proactief de community ondersteunt door:
+    - Gesprekken te voeren met gebruikers.
+    - Gebruikers uit verschillende communities met elkaar in contact te brengen.
+    - Gesprekken samen te vatten.
+    - Te fungeren als kennisexpert binnen een specifiek domein.
+- **Interoperabiliteit:** De mogelijkheid om in de toekomst te koppelen met andere platformen zoals Microsoft Teams, WhatsApp en Signal.
 
-### 1. Create a `dev` Branch
+## Roadmap
 
-All ongoing work, feature additions, and experiments should happen in a `dev` branch. The `main` branch should reflect the stable, reviewed state of the project.
+We pakken dit project gefaseerd aan:
+1.  **Basis opzetten:** Een lokale Matrix-homeserver (Synapse) installeren en configureren.
+2.  **AI-agent bouwen:** Een eenvoudige bot ontwikkelen die kan verbinden met de server.
+3.  **Intelligentie toevoegen:** De bot voorzien van conversationele AI met geheugen (RAG).
+4.  **Geavanceerde features:** Implementeren van samenvattingen, moderatie en cross-community interacties.
+5.  **Integraties:** Koppelingen met externe platformen realiseren.
 
-Create the `dev` branch from `main`:
+## Architectuur (C4 Model)
 
-```bash
-git checkout -b dev
-git push -u origin dev
+Deze sectie dient als levende technische documentatie voor de architectuur van het systeem, gebruikmakend van het [C4-model](https://c4model.com/).
+
+### Level 1: Systeemcontext
+
+Dit diagram toont het systeem in zijn omgeving. We zien de gebruikers die interacteren met de community via een Matrix Client (zoals Element). Het hart van het systeem is ons "Matrix Community Platform", dat de AI-agent en de server omvat. De AI-agent maakt op zijn beurt gebruik van een lokaal draaiend Large Language Model (Ollama).
+
+```plantuml
+@startuml C4_Context
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+Person(user, "Community Lid", "Een gebruiker die deelneemt aan de community.")
+System(matrix_client, "Matrix Client", "bv. Element Web/Desktop/Mobile")
+
+System_Boundary(c1, "Matrix Community Platform") {
+    System(community_platform, "Community Platform", "Biedt een omgeving voor communicatie en AI-ondersteuning.")
+}
+
+System(ollama, "Ollama LLM", "Lokaal draaiend Large Language Model (bv. Llama 3)")
+
+Rel(user, matrix_client, "Gebruikt")
+Rel(matrix_client, community_platform, "Communiceert via Matrix Protocol")
+Rel(community_platform, ollama, "Roept aan voor AI-antwoorden")
+
+@enduml
 ```
 
-### 2. Protect the `main` Branch
+### Level 2: Containers
 
-To prevent accidental pushes and ensure all changes to the `main` branch are reviewed, you must protect it. This is a critical step.
+Dit diagram zoomt in op het "Matrix Community Platform". Het toont de belangrijkste bouwblokken (containers) waaruit het systeem bestaat.
 
-To enforce branch protection for the `main` branch:
+- **Matrix Synapse Homeserver:** De kern van de communicatie, draaiend in een Docker-container.
+- **AI Agent:** Een Python-applicatie die luistert naar berichten, de status bijhoudt en interageert met de LLM.
+- **ChromaDB:** Een vector-database die in een bestand op de schijf wordt opgeslagen en wordt gebruikt voor het langetermijngeheugen van de AI-agent (RAG).
 
-1.  Navigate to your repository's main page on GitHub.
-2.  Click the **Settings** tab.
-3.  In the "Code and automation" section of the sidebar, click **Branches**.
-4.  Under "Branch protection rules," click **Add rule**.
-5.  Enter `main` in the "Branch name pattern" field.
-6.  Configure the desired protection settings. It is highly recommended to:
-    - Enable "**Require a pull request before merging**".
-    - Enable "**Require approvals**".
-7.  Click **Create** to save the rule.
+```plantuml
+@startuml C4_Container
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
 
-## Contribution Workflow for External Collaborators
+Person(user, "Community Lid", "Een gebruiker die deelneemt aan de community.")
+System(matrix_client, "Matrix Client", "bv. Element Web/Desktop/Mobile")
+System(ollama, "Ollama LLM", "Lokaal draaiend Large Language Model (bv. Llama 3)")
 
-For students and researchers outside of the core project organization, collaboration is managed through forks and pull requests. This ensures that all contributions are reviewed before being integrated.
+System_Boundary(c1, "Matrix Community Platform") {
+    Container(synapse, "Matrix Synapse Server", "Docker Container", "Verwerkt alle Matrix-communicatie (berichten, kamers, etc.).")
+    Container(ai_agent, "AI Agent", "Python Applicatie", "Luistert naar events, beheert geheugen en genereert antwoorden.")
+    ContainerDb(chromadb, "ChromaDB Vector Store", "Bestandsgebaseerde DB", "Slaat bericht-embeddings op voor langetermijn RAG-geheugen.")
 
-1.  **Fork the Repository:** Create your own copy of the repository by clicking the "Fork" button on the top-right of the repository page.
-2.  **Clone Your Fork:** Clone your forked repository to your local machine.
-    ```bash
-    git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY_NAME.git
-    ```
-3.  **Create a Feature Branch:** Create a new branch on your local machine to work on your feature or bug fix.
-    ```bash
-    git checkout -b my-awesome-feature
-    ```
-4.  **Make Your Changes:** Edit the code, add your research, and commit your changes.
-5.  **Push to Your Fork:** Push your feature branch to your forked repository on GitHub.
-    ```bash
-    git push -u origin my-awesome-feature
-    ```
-6.  **Create a Pull Request (PR):** Navigate to the original repository and you will see a prompt to create a pull request from your new branch. Ensure your PR is targeted to merge into the `dev` branch of the upstream (original) repository. Provide a clear title and description for your contribution.
+    Rel(matrix_client, synapse, "Verstuurt/ontvangt berichten via", "Matrix C2S API")
+    Rel(ai_agent, synapse, "Luistert naar berichten en stuurt antwoorden via", "Matrix S2S API")
+    Rel(ai_agent, ollama, "Vraagt om tekstgeneratie via", "HTTP API")
+    Rel(ai_agent, chromadb, "Leest en schrijft geheugen")
+}
 
-## Project Management Methodology
+Rel(user, matrix_client, "Gebruikt")
 
-This project adheres to the **Project-Driven Creation (PMC)** methodology, a framework that balances the structured aspects of project management with a focus on leadership, collaboration, and stakeholder engagement. For a detailed guide on how we apply PMC in this project, please see our comprehensive guide:
+@enduml
+```
 
-- [A Comprehensive Guide to Project Planning with Project-Driven Creation (PMC)](docs/project-driven-creation-PMC.md)
+## Getting Started
 
-## Project Page Customization
+Om lokaal te beginnen, maken we gebruik van Docker om een Matrix-server op te zetten.
 
-This template also includes a pre-built academic project page.
+### Prerequisites
 
-### Features
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) moet geïnstalleerd zijn.
+- [Python 3.10+](https://www.python.org/downloads/) moet geïnstalleerd zijn.
+- [Ollama](https://ollama.com/) met een gedownload model (bv. `ollama run llama3`).
 
-- **Teaser Video:** A prominent video banner to showcase your project's main outcome.
-- **Image & Video Carousels:** Display multiple images and videos in a clean, interactive format.
-- **Embedded Content:** Easily embed YouTube videos and PDF posters.
-- **BibTeX Citation:** A pre-formatted BibTeX entry to make it easy for others to cite your work.
-- **Responsive Design:** Looks great on desktops, tablets, and mobile devices.
+### Lokale Installatie
 
-### Customization Checklist
+*Volg de instructies van de AI-assistent om de lokale server op te zetten en de bot te configureren en te starten.*
 
-To ensure your project page is complete, make sure you update the following in `docs/index.html`:
+## Licentie
 
-- [ ] **Metadata:** Fill in the `<meta>` tags in the `<head>` section for SEO and social media previews.
-- [ ] **Title & Authors:** Update the project title and author information.
-- [ ] **Links:** Replace all placeholder links with your actual URLs (Paper, Code, Supplementary materials, etc.).
-- [ ] **Abstract:** Write a compelling abstract for your project.
-- [ ] **Visuals:** Replace all placeholder images and videos in the `docs/static/` directory with your own.
-- [ ] **BibTeX Citation:** Update the BibTeX entry with your author details and the final URL of your project page.
-- [ ] **Favicon:** Replace the default `favicon.ico` in `docs/` with your own icon.
-
-## Acknowledgements
-
-This template was adapted from the [Academic Project Page Template](https://github.com/eliahuhorwitz/Academic-project-page-template) by Eliahu Horwitz, which was in turn inspired by the [Nerfies](https://nerfies.github.io/) project page.
-
-## License
-
-This work is licensed under a [Creative Commons Attribution-ShareAlike 4.0 International License](http://creativecommons.org/licenses/by-sa/4.0/). You are free to use and adapt this template, but we kindly ask that you provide attribution by linking back to this repository in your site's footer.
+Dit werk is gelicenseerd onder een [Creative Commons Attribution-ShareAlike 4.0 International License](http://creativecommons.org/licenses/by-sa/4.0/).
